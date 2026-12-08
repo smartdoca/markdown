@@ -31,7 +31,7 @@ function commandAction(command: MarkdownCommand, title: string, placeholder?: st
 export function Toolbar(props: ToolbarProps) {
   const disabled = props.readOnly
   const t = (key: string) => translate(props.locale, key, undefined, props.messages)
-  return <div className="toolbar" role="toolbar" aria-label={t('toolbar.label')}>
+  return <div className="exmd-toolbar toolbar" role="toolbar" aria-label={t('toolbar.label')}>
     <div className="tool-group history-tools">
       <button disabled={disabled} onClick={props.onUndo} title={t('toolbar.undo')}><Undo2 /></button>
       <button disabled={disabled} onClick={props.onRedo} title={t('toolbar.redo')}><Redo2 /></button>

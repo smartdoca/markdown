@@ -60,6 +60,8 @@ export interface CollaborativeMarkdownEditorProps {
   /** Preview-only debounce; auto: 150ms for >=10k UTF-16 units or >=500 lines, otherwise 0. */
   previewDebounceMs?: number
   mode?: EditorMode
+  /** Controls the document display and controls. Defaults to light. */
+  colorMode?: 'light' | 'dark'
   /** Host-owned asset callbacks. Keep this object reference stable for the document session. */
   resources?: EditorResources
   /** Host-owned image/diagram preview and document gallery. Omit to use the built-in lightbox. */
@@ -100,7 +102,7 @@ const StableCodeMirror = memo(CodeMirror)
 
 const EditorSurface = forwardRef<CollaborativeMarkdownEditorHandle, CollaborativeMarkdownEditorProps & { standalone?: boolean }>(function EditorSurface({ roomId, collaboration,
   uploadImage: uploadImageProp, defaultViewMode = 'split',
-  title: titleProp, className = '', height = '100vh', syncScroll = true, previewDebounceMs, mode: editorMode = 'edit',
+  title: titleProp, className = '', height = '100vh', syncScroll = true, previewDebounceMs, mode: editorMode = 'edit', colorMode = 'light',
   resources, onImagePreview, onUploadProgress, onChange, onConnectionChange, components = {}, standalone = false,
   selectionActions = [], selectionToolbar = true, toolbarActions = [], locale, messages,
 }, ref) {
@@ -220,9 +222,9 @@ const EditorSurface = forwardRef<CollaborativeMarkdownEditorHandle, Collaborativ
       return true
     },
   })), [])
-  const extensions = useMemo(() => [EditorState.lineSeparator.of('\n'), markdown(), syntaxHighlighting(defaultHighlightStyle), EditorView.lineWrapping, nativeHistory,
+  const extensions = useMemo(() => [EditorState.lineSeparator.of('\n'), markdown(), colorMode === 'light' ? syntaxHighlighting(defaultHighlightStyle) : [], EditorView.lineWrapping, nativeHistory,
     binding, annotations, guard, undoKeys, selectionExtension],
-  [annotations, binding, guard, nativeHistory, selectionExtension, undoKeys])
+  [annotations, binding, colorMode, guard, nativeHistory, selectionExtension, undoKeys])
   const view = () => editorRef.current?.view
   const cursorTemplate = t('presence.cursor', { name: ' ' })
   useEffect(() => { view()?.dispatch({ effects: refreshAnnotationsEffect.of() }) }, [cursorTemplate])
@@ -342,10 +344,10 @@ const EditorSurface = forwardRef<CollaborativeMarkdownEditorHandle, Collaborativ
     refreshActions()
   }, [refreshActions])
   if (session.ready && initialEditorValueRef.current === undefined) initialEditorValueRef.current = session.text.toString()
-  return <div className={`exmd-editor app-shell ${className}`} style={{ height }} lang={editorLanguageTag(locale)}>
+  return <div className={`exmd-editor app-shell ${className}`} style={{ height }} data-color-mode={colorMode} lang={editorLanguageTag(locale)}>
     <Header title={title} roomId={resolvedRoomId} session={session} locale={locale} messages={messages} />
     <EditorToolbar hostActions={hostActions} readOnly={effectiveReadOnly} mode={mode} onModeChange={setMode} onAction={runAction} onUndo={() => { if (!live.current.readOnly) session.undoManager.undo() }} onRedo={() => { if (!live.current.readOnly) session.undoManager.redo() }} onImage={() => { if (!live.current.readOnly) fileRef.current?.click() }} onDiagram={insertDiagram} onFormula={insertFormula} onCodeBlock={insertCodeBlock} onColor={applyColor} locale={locale} messages={messages} />
-    {floating && portalDocument && actionRect && createPortal(<div className="exmd-selection-toolbar" role="toolbar" aria-label={t('selection.toolbar')}
+    {floating && portalDocument && actionRect && createPortal(<div className="exmd-selection-toolbar" data-color-mode={colorMode} role="toolbar" aria-label={t('selection.toolbar')}
       style={{ position: 'fixed', left: Math.max(8, Math.min(actionRect.left, portalDocument.documentElement.clientWidth - 180)),
         top: Math.max(8, actionRect.top - 42), zIndex: 1000 }}>
       <HostActions actions={selectionActions} context={actionContext} capture={captureAction} />
@@ -359,8 +361,8 @@ const EditorSurface = forwardRef<CollaborativeMarkdownEditorHandle, Collaborativ
           event.preventDefault()
           event.stopPropagation()
         }
-      }} aria-label={t('editor.pane')}><div className="pane-label"><span>MARKDOWN</span><span>{t('editor.characters', { count: value.length })}</span></div>{initialEditorValueRef.current !== undefined ? <StableCodeMirror ref={editorRef} onCreateEditor={onCreateEditor} value={initialEditorValueRef.current} extensions={extensions} editable={!effectiveReadOnly} readOnly={effectiveReadOnly} basicSetup={BASIC_SETUP} /> : <Loading state={session.state} errorMessage={session.error ? collaborationErrorText(session.error, locale, messages) : undefined} locale={locale} messages={messages} />}</section>
-      {mode !== 'edit' && <section ref={previewPaneRef} className="preview-pane" aria-busy={previewValue !== value} onPointerDown={() => { activeView.current = 'preview' }} aria-label={t('preview.pane')}><div className="pane-label"><span>{t('preview.label')}</span><span>{previewValue !== value ? t('preview.updating') : syncScroll && mode === 'split' ? t('preview.syncScroll') : t('preview.live')}</span></div><Preview value={previewValue} resolveImageUrl={resources?.resolveUrl} onImagePreview={onImagePreview} interaction={preview} locale={locale} messages={messages} /></section>}
+      }} aria-label={t('editor.pane')}><div className="pane-label"><span>MARKDOWN</span><span>{t('editor.characters', { count: value.length })}</span></div>{initialEditorValueRef.current !== undefined ? <StableCodeMirror ref={editorRef} onCreateEditor={onCreateEditor} value={initialEditorValueRef.current} extensions={extensions} editable={!effectiveReadOnly} readOnly={effectiveReadOnly} basicSetup={BASIC_SETUP} theme={colorMode} /> : <Loading state={session.state} errorMessage={session.error ? collaborationErrorText(session.error, locale, messages) : undefined} locale={locale} messages={messages} />}</section>
+      {mode !== 'edit' && <section ref={previewPaneRef} className="preview-pane" aria-busy={previewValue !== value} onPointerDown={() => { activeView.current = 'preview' }} aria-label={t('preview.pane')}><div className="pane-label"><span>{t('preview.label')}</span><span>{previewValue !== value ? t('preview.updating') : syncScroll && mode === 'split' ? t('preview.syncScroll') : t('preview.live')}</span></div><Preview colorMode={colorMode} value={previewValue} resolveImageUrl={resources?.resolveUrl} onImagePreview={onImagePreview} interaction={preview} locale={locale} messages={messages} /></section>}
     </main>
     <Footer readOnly={effectiveReadOnly} locale={locale} messages={messages} />
   </div>
