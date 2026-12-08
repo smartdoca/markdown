@@ -23,7 +23,9 @@ const baseComponents: ComponentProps<typeof Markdown>['components'] = {
   span: ({ node, children, ...props }) => {
     const color = node?.properties?.dataColor
     const safeColor = typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color) ? color : undefined
-    return <span {...props} style={safeColor ? { ...props.style, color: `light-dark(${safeColor}, hsl(from ${safeColor} h min(s, 65) clamp(75, calc(96 - l * 0.2), 96) / alpha))` } : props.style}>{children}</span>
+    if (!safeColor) return <span {...props}>{children}</span>
+    const darkColor = safeColor === '#000000' ? '#f0f1f3' : `color-mix(in srgb, ${safeColor} 35%, #f0f1f3)`
+    return <span {...props} style={{ ...props.style, color: `light-dark(${safeColor}, ${darkColor})` }}>{children}</span>
   },
   pre: ({ children, node }) => <div data-exmd-source-line={node?.position?.start.line} data-exmd-source-end-line={node?.position?.end.line}>{children}</div>,
 }
