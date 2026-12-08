@@ -23,13 +23,15 @@ const baseComponents: ComponentProps<typeof Markdown>['components'] = {
   span: ({ node, children, ...props }) => {
     const color = node?.properties?.dataColor
     const safeColor = typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color) ? color : undefined
-    return <span {...props} style={safeColor ? { ...props.style, color: safeColor } : props.style}>{children}</span>
+    return <span {...props} style={safeColor ? { ...props.style, color: `light-dark(${safeColor}, hsl(from ${safeColor} h min(s, 65) clamp(75, calc(96 - l * 0.2), 96) / alpha))` } : props.style}>{children}</span>
   },
   pre: ({ children, node }) => <div data-exmd-source-line={node?.position?.start.line} data-exmd-source-end-line={node?.position?.end.line}>{children}</div>,
 }
 
 export interface MarkdownPreviewProps {
   value: string
+  /** Display appearance. Defaults to light when embedded on its own. */
+  colorMode?: 'light' | 'dark'
   resolveImageUrl?: (path: string) => string | Promise<string>
   /** When supplied, the host takes over preview and gallery navigation, including in readonly mode. */
   onImagePreview?: (event: MarkdownImagePreviewEvent) => void
@@ -39,7 +41,7 @@ export interface MarkdownPreviewProps {
   messages?: EditorMessages
 }
 
-export const MarkdownPreview = memo(function MarkdownPreview({ value, resolveImageUrl, onImagePreview, interaction, locale, messages }: MarkdownPreviewProps) {
+export const MarkdownPreview = memo(function MarkdownPreview({ value, colorMode = 'light', resolveImageUrl, onImagePreview, interaction, locale, messages }: MarkdownPreviewProps) {
   const root = useRef<HTMLElement>(null)
   const [opened, setOpened] = useState<MarkdownImagePreviewEvent | null>(null)
   useEffect(() => setOpened(null), [value, resolveImageUrl, onImagePreview])
@@ -86,7 +88,7 @@ export const MarkdownPreview = memo(function MarkdownPreview({ value, resolveIma
         data-exmd-preview-from={props.node?.position?.start.offset} data-exmd-preview-to={props.node?.position?.end.offset}
         data-exmd-preview-alt={translate(locale, 'image.diagram', undefined, messages)} role="button" tabIndex={0}
         aria-label={translate(locale, 'image.open', { name: translate(locale, 'image.diagram', undefined, messages) }, messages)}>
-        <MermaidDiagram code={code.replace(/\n$/, '')} locale={locale} messages={messages} /></div>
+        <MermaidDiagram code={code.replace(/\n$/, '')} colorMode={colorMode} locale={locale} messages={messages} /></div>
       if (match) return <CodeBlock code={code} language={match[1]} />
       return <code className={className} {...props}>{children}</code>
     },
@@ -94,8 +96,8 @@ export const MarkdownPreview = memo(function MarkdownPreview({ value, resolveIma
       data-exmd-preview-kind="image" data-exmd-preview-key={src || ''}
       data-exmd-preview-from={node?.position?.start.offset} data-exmd-preview-to={node?.position?.end.offset}
       role="button" tabIndex={0} aria-label={translate(locale, 'image.open', { name: alt || translate(locale, 'image.image', undefined, messages) }, messages)} />,
-  }), [resolveImageUrl, locale, messages])
-  return <><article ref={root} className="markdown-body" onClick={event => {
+  }), [resolveImageUrl, locale, messages, colorMode])
+  return <><article ref={root} className="markdown-body" data-color-mode={colorMode} onClick={event => {
     if (openImage(event.target)) { event.preventDefault(); event.stopPropagation() }
   }} onKeyDown={event => {
     if ((event.key === 'Enter' || event.key === ' ') && openImage(event.target)) {
