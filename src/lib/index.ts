@@ -15,7 +15,7 @@ export { MermaidDiagram } from '../components/MermaidDiagram'
 export type { MermaidDiagramProps } from '../components/MermaidDiagram'
 export { useCollaboration, DEFAULT_MARKDOWN } from '../editor/collaboration'
 export { COLLABORATION_PROTOCOL_VERSION, MARKDOWN_CODEC, MARKDOWN_SCHEMA_VERSION,
-  TRANSACTION_ORIGINS, getMarkdownText, readMarkdownMetadata, initializeMarkdownDocument,
+  TRANSACTION_ORIGINS, MARKDOWN_TEXT_KEY, markdownStateError, getMarkdownText, readMarkdownMetadata, initializeMarkdownDocument,
   assertSupportedMarkdownDocument, encodeMarkdownCheckpoint } from '../editor/protocol'
 export { uploadImageToEndpoint, imageToDataUrl, createMarkdownFile, downloadMarkdown } from '../editor/upload'
 export type { UploadImageOptions, DownloadMarkdownOptions } from '../editor/upload'
@@ -41,3 +41,5 @@ export type { CollaborationOptions, CollaborationSession, CollaborationUser, Col
   CollaborationError, CollaborationErrorCode, ConnectionState, SaveState, ViewMode } from '../editor/types'
 export { translate, resolveEditorLocale, editorLanguageTag } from '../editor/i18n'
 export type { EditorMessages, MessageValues } from '../editor/i18n'
+
+export { markdownScrollRanges } from '../editor/scroll'

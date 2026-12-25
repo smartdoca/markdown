@@ -49,6 +49,9 @@ export interface CollaborativeMarkdownEditorHandle {
   getMarkdown(): string
   /** Explicit whole-source edit; one undoable transaction, not an initialization/sync API. */
   replaceMarkdown(markdown: string, options?: { expectedMarkdown?: string }): boolean
+  scrollOffset(): number
+  scrollExtent(): number
+  anchorPosition(anchor:MarkdownTextAnchor, commentId:string): {order:number; top:number} | null
   getEditorView(): EditorView | undefined
   insertText(text: string): boolean
   find(query: string, options?: MarkdownFindOptions): MarkdownFindMatch[]

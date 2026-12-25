@@ -72,3 +72,7 @@ Click an image or Mermaid diagram to open the built-in gallery. Drag to pan, use
 Both `CollaborativeMarkdownEditor` and `MarkdownPreview` accept `onImagePreview`. Supplying it delegates the complete preview to the host. Custom `components.Preview` wrappers must forward this prop. The exported `MarkdownImagePreviewEvent` includes `image`, `images` in document order, and `index`; each `MarkdownPreviewImage` retains its original `path`, display metadata, and current resolved `src`. Keep resource authorization and URL resolution in the host. See [the event contract](docs/IMAGE_PREVIEW.md).
 
 Pass `colorMode="dark"` to `CollaborativeMarkdownEditor` or `MarkdownPreview` for dark display. The default is light.
+
+## Integration changes in 0.4.10
+
+Use markdownStateError for strict root, metadata and plain-text checks. The editor handle returns scrollOffset, scrollExtent and anchorPosition. markdownScrollRanges measures nested scroll containers. Set data-compact-editor on an ancestor for narrow screens.
