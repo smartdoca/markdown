@@ -404,6 +404,62 @@ function createEditorHandle(view: () => EditorView | undefined, session: Collabo
       return true
     },
     getEditorView: view,
+            scrollOffset: () => {
+              const current = view();
+              if (!current) return 0;
+              if (current.dom.getClientRects().length)
+                return (
+                  (current.dom.closest(".editor-pane")?.scrollTop ?? 0) +
+                  current.scrollDOM.scrollTop
+                );
+              return (
+                current.dom.closest(".workspace")?.querySelector(".preview-pane")
+                  ?.scrollTop ?? 0
+              );
+            },
+            scrollExtent: () => {
+              const current = view();
+              if (!current) return 0;
+              const extent = (el: Element | null) =>
+                el ? Math.max(0, el.scrollHeight - el.clientHeight) : 0;
+              if (current.dom.getClientRects().length)
+                return (
+                  extent(current.dom.closest(".editor-pane")) +
+                  extent(current.scrollDOM)
+                );
+              return extent(
+                current.dom
+                  .closest(".workspace")
+                  ?.querySelector(".preview-pane") ?? null,
+              );
+            },
+            anchorPosition: (anchor, commentId) => {
+              const range = resolveMarkdownTextAnchor(session.doc, session.text, anchor);
+              const current = view();
+              if (!range || !current) return null;
+              const sourceVisible = current.dom.getClientRects().length > 0;
+              if (sourceVisible) {
+                const point = current.coordsAtPos(range.from);
+                return {
+                  order: range.from,
+                  top:
+                    point?.top ??
+                    current.documentTop + current.lineBlockAt(range.from).top,
+                };
+              }
+              // Preview annotations are portalled to this document's body by
+              // the SDK. Comment IDs are resource-global UUIDs, not row indexes.
+              const mark = current.dom.ownerDocument.querySelector<HTMLElement>(
+                `.exmd-preview-comment[data-comment-id="${CSS.escape(commentId)}"]`,
+              );
+              return mark
+                ? {
+                    order: range.from,
+                    top: mark.getBoundingClientRect().top,
+                  }
+                : null;
+            },
+
     insertText: text => {
       const current = view(); if (!current || isReadOnly()) return false
       insertAtSelection(current, text); return true

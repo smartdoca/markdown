@@ -31,3 +31,14 @@ export function assertSupportedMarkdownDocument(doc: Y.Doc): void {
   if (metadata.schemaVersion !== MARKDOWN_SCHEMA_VERSION) throw new Error(`Unsupported schema version: ${metadata.schemaVersion}`)
 }
 export function encodeMarkdownCheckpoint(doc: Y.Doc): Uint8Array { return Y.encodeStateAsUpdate(doc) }
+
+
+/** Strict inspection for an authoritative merge. No initialization or repair. */
+export function markdownStateError(doc:Y.Doc):'metadata'|'root'|'text'|null {
+  const meta=doc.getMap(MARKDOWN_META_KEY)
+  const text=getMarkdownText(doc)
+  if (meta.size!==2 || meta.get('codec')!==MARKDOWN_CODEC || meta.get('schemaVersion')!==MARKDOWN_SCHEMA_VERSION) return 'metadata'
+  if ([...doc.share.keys()].some(key=>key!==MARKDOWN_META_KEY && key!==MARKDOWN_TEXT_KEY)) return 'root'
+  if (text.toDelta().some((part:{insert?:unknown;attributes?:unknown})=>typeof part.insert!=='string'||part.attributes)) return 'text'
+  return null
+}

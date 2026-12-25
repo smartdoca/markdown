@@ -97,3 +97,15 @@
 .exmd-editor[data-color-mode="dark"] .cm-cursor {
   border-left-color: #f0f1f3;
 }
+
+[data-compact-editor] .markdown-body pre,
+[data-compact-editor] .cm-scroller {
+  max-width: 100% !important; overflow-x: auto !important;
+}
+[data-compact-editor] .markdown-body pre,
+[data-compact-editor] .cm-scroller,
+[data-compact-editor] .cm-scroller * {
+  white-space: pre !important; overflow-wrap: normal !important; word-break: normal !important;
+}
+[data-compact-editor] .cm-scroller * { max-width: none !important; }
+[data-compact-editor] .markdown-body img { max-width: 100% !important; height: auto !important; }
